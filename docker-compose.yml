@@ -1,0 +1,27 @@
+services:
+  api:
+    build:
+      context: ./backend
+    command: sh -c "python manage.py migrate && python manage.py runserver 0.0.0.0:8000"
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend:/app
+    environment:
+      - DJANGO_ENV=development
+      - DJANGO_DEBUG=1
+      - DJANGO_ALLOWED_HOSTS=127.0.0.1,localhost,0.0.0.0
+      - DJANGO_CORS_ALLOW_ALL_ORIGINS=1
+
+  web:
+    build:
+      context: ./frontend
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    environment:
+      - VITE_API_BASE_URL=http://127.0.0.1:8000/api
+    depends_on:
+      - api
